@@ -11,7 +11,7 @@ const giftNames:Record<GiftKind,string>={bouquet:'A winter bouquet',ornaments:'L
 const supabaseUrl=import.meta.env.VITE_SUPABASE_URL as string|undefined, supabaseKey=import.meta.env.VITE_SUPABASE_ANON_KEY as string|undefined;
 const supabase=supabaseUrl&&supabaseKey?createClient(supabaseUrl,supabaseKey):null;
 const id=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
-function useMusic(){const ctx=useRef<AudioContext|null>(null), timer=useRef<number>(),[on,setOn]=useState(false),[volume,setVolume]=useState(.13);
+function useMusic(){const ctx=useRef<AudioContext|null>(null),timer=useRef<number | undefined>(undefined),[on,setOn]=useState(false),[volume,setVolume]=useState(.13);
  const start=()=>{if(on)return;const C=window.AudioContext||(window as any).webkitAudioContext;if(!C)return;ctx.current??=new C();ctx.current.resume();setOn(true);let n=0;const notes=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46];const play=()=>{if(!ctx.current)return;const o=ctx.current.createOscillator(),g=ctx.current.createGain();o.type='sine';o.frequency.value=notes[n++%notes.length];g.gain.setValueAtTime(0,ctx.current.currentTime);g.gain.linearRampToValueAtTime(volume*.34,ctx.current.currentTime+.08);g.gain.exponentialRampToValueAtTime(.001,ctx.current.currentTime+1.2);o.connect(g);g.connect(ctx.current.destination);o.start();o.stop(ctx.current.currentTime+1.25);};play();timer.current=window.setInterval(play,850);};
  const stop=()=>{if(timer.current)clearInterval(timer.current);setOn(false);};useEffect(()=>()=>{stop();ctx.current?.close();},[]);
  const laugh=()=>{try{const u=new SpeechSynthesisUtterance('Ho! Ho! Ho!');u.rate=.78;u.pitch=.7;u.volume=1;speechSynthesis.speak(u);}catch{}};
